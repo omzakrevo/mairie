@@ -1,0 +1,337 @@
+================================================================================
+        DÉPLOIEMENT SITE MAIRIE D'ORODARA SUR LWS
+        Guide de référence rapide
+================================================================================
+
+📞 SUPPORT LWS
+==============
+Téléphone : +33 (0)1 77 62 30 03
+Email     : support@lws.fr
+Aide      : https://aide.lws.fr/
+cPanel    : https://panel.lws.fr/
+
+
+🔑 MES INFORMATIONS (À REMPLIR)
+================================
+
+HÉBERGEMENT LWS
+---------------
+Nom de domaine    : _______________________________
+Utilisateur LWS   : _______________________________
+Mot de passe LWS  : _______________________________
+Offre             : _______________________________
+
+ACCÈS FTP
+---------
+Hôte FTP          : ftp._______________________.com
+Utilisateur       : _______________________________
+Mot de passe      : _______________________________
+Port              : 21 (FTP) ou 22 (SFTP)
+
+BASE DE DONNÉES MYSQL
+---------------------
+Nom de la base    : _______________________________
+Utilisateur       : _______________________________
+Mot de passe      : _______________________________
+Hôte              : localhost
+
+COMPTE EMAIL
+------------
+Adresse email     : noreply@___________________.com
+Mot de passe      : _______________________________
+Serveur SMTP      : mail._______________________.com
+Port SMTP         : 587
+Encryption        : TLS
+
+ADMIN DU SITE
+-------------
+URL               : https://___________________.com/admin
+Email admin       : admin@orodara.bf
+Mot de passe      : Admin123! (À CHANGER !)
+Nouveau MDP       : _______________________________
+
+
+📋 CHECKLIST DÉPLOIEMENT
+=========================
+
+AVANT LE DÉPLOIEMENT
+□ PHP 8.1+ installé sur mon PC
+□ Composer installé sur mon PC
+□ Node.js installé sur mon PC
+□ FileZilla installé
+
+PRÉPARATION
+□ Exécuter : prepare-lws-deployment.bat
+□ Vérifier le dossier lws-deployment/ créé
+
+CONFIGURATION CPANEL
+□ Connexion à cPanel OK
+□ PHP 8.1 ou 8.2 sélectionné
+□ Extensions PHP activées (mbstring, pdo, etc.)
+□ Base de données créée
+□ Utilisateur créé et associé à la base
+□ Compte email créé
+
+UPLOAD FICHIERS
+□ Connexion FTP OK
+□ Dossier laravel/ créé sur le serveur
+□ Contenu de lws-deployment/laravel/ uploadé dans ~/laravel/
+□ Contenu de lws-deployment/public_html/ uploadé dans ~/public_html/
+
+CONFIGURATION .ENV
+□ Fichier .env créé dans ~/laravel/
+□ APP_URL configuré avec mon domaine
+□ Base de données configurée dans .env
+□ Email configuré dans .env
+
+INSTALLATION SSH (si disponible)
+□ Connexion SSH OK
+□ php artisan key:generate --force
+□ php artisan storage:link
+□ php artisan migrate --force
+□ php artisan db:seed --force
+□ php artisan optimize
+□ chmod -R 755 storage bootstrap/cache
+
+SSL
+□ Certificat SSL activé dans cPanel
+□ HTTPS fonctionne (cadenas vert)
+
+TESTS
+□ Site accessible : https://mon-domaine.com
+□ Page d'accueil s'affiche
+□ Images visibles
+□ CSS appliqué
+□ Navigation fonctionne
+□ Formulaire de contact fonctionne
+□ Admin accessible : /admin
+□ Test sur mobile OK
+
+
+⚡ COMMANDES RAPIDES
+=====================
+
+PRÉPARATION (Windows)
+-----------------------
+prepare-lws-deployment.bat
+
+CONNEXION SSH
+-------------
+ssh utilisateur@mon-domaine.com
+
+PREMIÈRE INSTALLATION
+---------------------
+cd ~/laravel
+php artisan key:generate --force
+php artisan storage:link
+php artisan migrate --force
+php artisan db:seed --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+chmod -R 755 storage bootstrap/cache
+
+VIDER LES CACHES
+----------------
+cd ~/laravel
+php artisan cache:clear
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
+
+OPTIMISER
+---------
+cd ~/laravel
+php artisan optimize
+
+LOGS
+----
+tail -f ~/laravel/storage/logs/laravel.log
+
+
+🛠️ PROBLÈMES COURANTS
+=======================
+
+ERREUR 500
+----------
+1. Vérifier .env (base de données correcte ?)
+2. chmod -R 755 storage bootstrap/cache
+3. Consulter les logs
+
+PAGE BLANCHE
+------------
+1. Vérifier APP_KEY dans .env
+2. Vérifier les chemins dans public_html/index.php
+
+CSS/JS NE SE CHARGENT PAS
+--------------------------
+1. Vérifier APP_URL dans .env
+2. Vider cache navigateur (Ctrl+F5)
+3. Vérifier que public_html/build/ existe
+
+EMAILS NE PARTENT PAS
+---------------------
+1. Vérifier config SMTP dans .env
+2. Tester avec Gmail :
+   MAIL_HOST=smtp.gmail.com
+   MAIL_PORT=587
+   MAIL_USERNAME=votre-email@gmail.com
+   MAIL_PASSWORD=mot_de_passe_application
+
+
+📁 STRUCTURE DES FICHIERS SUR LWS
+===================================
+
+/home/votrecompte/
+├── laravel/                    ← Application Laravel
+│   ├── app/
+│   ├── config/
+│   ├── storage/
+│   ├── .env                    ← Configuration IMPORTANT
+│   └── ...
+│
+└── public_html/                ← Racine web publique
+    ├── build/                  ← Assets CSS/JS
+    ├── images/
+    ├── .htaccess
+    └── index.php               ← Point d'entrée
+
+
+🔐 SÉCURITÉ
+============
+
+À FAIRE IMMÉDIATEMENT APRÈS DÉPLOIEMENT
+□ Changer le mot de passe admin
+□ Vérifier que APP_DEBUG=false dans .env
+□ Vérifier que .env n'est pas accessible publiquement
+□ Activer HTTPS
+□ Sauvegarder la base de données
+
+PERMISSIONS CORRECTES
+---------------------
+Dossiers laravel/ : 755
+storage/          : 775
+bootstrap/cache/  : 775
+.env              : 644
+
+
+🗓️ MAINTENANCE RÉGULIÈRE
+==========================
+
+HEBDOMADAIRE
+□ Sauvegarder la base de données (phpMyAdmin → Exporter)
+□ Télécharger les fichiers uploadés (storage/app/public/)
+
+MENSUEL
+□ Vérifier les logs d'erreurs
+□ Tester tous les formulaires
+□ Vérifier l'envoi des emails
+□ Mettre à jour le contenu
+
+TRIMESTRIEL
+□ Changer les mots de passe
+□ Mettre à jour Laravel (si nécessaire)
+□ Vérifier les performances du site
+
+
+📊 SAUVEGARDES
+===============
+
+BASE DE DONNÉES (via phpMyAdmin)
+---------------------------------
+1. cPanel → phpMyAdmin
+2. Sélectionner la base mairie_orodara
+3. Onglet "Exporter"
+4. Format : SQL
+5. Méthode : Rapide
+6. Télécharger
+
+BASE DE DONNÉES (via SSH)
+--------------------------
+mysqldump -u utilisateur -p nom_base > backup_$(date +%Y%m%d).sql
+
+FICHIERS
+--------
+Télécharger régulièrement via FTP :
+- laravel/storage/app/public/
+- laravel/.env (backup de configuration)
+
+
+📞 CONTACTS IMPORTANTS
+=======================
+
+Support LWS
+-----------
+Téléphone   : +33 (0)1 77 62 30 03
+Email       : support@lws.fr
+Chat        : Dans l'espace client
+Horaires    : Lun-Ven 9h-21h, Sam 9h-18h
+
+Documentation
+-------------
+Aide LWS    : https://aide.lws.fr/
+Laravel     : https://laravel.com/docs
+FileZilla   : https://filezilla-project.org/
+
+
+🎯 URLS IMPORTANTES
+====================
+
+Espace client LWS      : https://panel.lws.fr/
+Votre site web         : https://_________________________.com
+Espace admin           : https://_________________________.com/admin
+phpMyAdmin             : Via cPanel
+Webmail                : https://webmail._________________.com
+
+
+✅ APRÈS LE DÉPLOIEMENT
+=========================
+
+□ Annoncer le lancement sur les réseaux sociaux
+□ Former le personnel à l'espace admin
+□ Configurer Google Analytics (optionnel)
+□ S'inscrire à Google Search Console
+□ Tester la vitesse : https://pagespeed.web.dev/
+□ Vérifier SSL : https://www.ssllabs.com/ssltest/
+□ Créer un calendrier de maintenance
+
+
+💡 ASTUCES
+===========
+
+1. Gardez toujours une copie locale de .env
+2. Notez les modifications que vous faites
+3. Testez en local avant de mettre en production
+4. Faites des sauvegardes avant toute modification importante
+5. Consultez les logs en cas de problème
+6. N'hésitez pas à contacter le support LWS
+
+
+🎉 FÉLICITATIONS !
+===================
+
+Votre site Mairie d'ORODARA est maintenant en ligne !
+
+Site web : https://_________________________.com
+
+Développé avec ❤️ pour la Mairie d'ORODARA
+
+
+================================================================================
+Document créé le : ____ / ____ / 2024
+Déploiement effectué le : ____ / ____ / 2024
+Dernière mise à jour : ____ / ____ / 2024
+================================================================================
+
+NOTES PERSONNELLES :
+___________________________________________________________________________
+___________________________________________________________________________
+___________________________________________________________________________
+___________________________________________________________________________
+___________________________________________________________________________
+___________________________________________________________________________
+___________________________________________________________________________
+___________________________________________________________________________
+
+================================================================================
+
